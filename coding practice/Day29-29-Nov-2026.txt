@@ -1,0 +1,81 @@
+- name: Complete Deployment Setup
+  hosts: all
+  become: yes
+    tasks:
+        - name: Deploy Nginx, MySQL, and Redis with Docker
+          command: docker-compose -f /path/to/docker-compose.yml up -d
+
+resource "aws_vpc" "ankit_vpc" {
+   cidr_block     = "10.0.0.0/16"
+}
+
+resource "aws_instance" "ankit_app" {
+   ami            = "ami-ada01523dsfsf3"
+   instance_type  = "t2.medium"
+   subnet_id      = aws_subnet.ankit_subnet.id
+   security_group = [aws_security_group.ankit_sg.name]
+}
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+   name: ankit-app
+spec:
+  replicas: 2
+    selector:
+       matchLabels:
+           app: ankit-app
+     template:
+       metadata:
+          labels:
+            app: ankit-app
+
+spec:
+   container:
+        - name: nginx
+          image: nginx
+          ports:
+           - containerPort: 80
+
+---
+apiVersion: v1
+kind: service
+metadata:
+   name: ankit-service
+spec:
+  selector:
+     app: ankit-app
+ports:
+  - ports: 80
+    targetPort: 80
+FROM nginx
+RUN useradd ankituser
+USER ankitusr
+
+docker container prune
+docker image prune
+docker volume prune
+docker network prune
+docker system prune -a
+
+
+version: '3'
+service:
+frontend
+ image: nginx
+ container_name: ankit-frontend
+ port: 
+  - "80:80"
+
+backend
+ build: ./backend
+ container_name: ankit-backend
+ ports:
+  - "5000:5000"
+database:
+  image: mysql:8
+  container_name: ankit-sql
+  environment:
+    Sql_Root_Password: root
+
