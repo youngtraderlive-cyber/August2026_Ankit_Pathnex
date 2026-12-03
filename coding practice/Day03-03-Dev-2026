@@ -1,0 +1,121 @@
+- name: Create Ankit user
+  hosts: ll
+  become: yes
+     tasks:
+      - name: ankit-admin
+         user:
+           name: ankit-user
+           shell: /bin/bash
+
+provider "aws" {
+   region = "us-east-1"
+}
+
+
+resource "aws_secret_group" "ankitsg" {
+   name        = "ankitsg" 
+   description = "ankit sg for ssh"
+ 
+  ingress {
+     from_port   = 22
+     to_port     = 22
+     protocol    = "tcp"
+     cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_instance" "ankitec2" {
+   ami                    = "ami-01234abcd1234"
+   instance_type          = "r6i.4xlarge EC2"
+   vpc_security_group_ids = [aws_security_group.ankitsg.id]
+
+   tags = {
+     Name = "ankitec2"
+}
+
+
+apiVersion: v1
+kind: pod
+metadata:
+  name: ankit-env-pod
+spec:
+ containers:
+   - name: app
+     image: nginx
+env:
+  - name: APP_ENV
+    value: "production"
+
+
+#!/bin/bash
+
+FILE="/tmp/ankit.txt"
+if [ -f "$FILE" ]; then 
+   echo  "File exists"
+else
+ echo "File does not exist"
+   
+  
+pipeline {
+  agent any
+     tools {
+       node.js 'NodeJS-16'
+}
+     stages {
+         stage('Checkout') {
+           steps {
+             git url: 'https://github.com/Ankit/sample-node-app.git'
+          }
+       }
+
+      stage('Install Dependencies') {
+          steps {
+            sh 'npm install'
+         }
+      }
+      stage('Run Tests') {
+         steps {
+            sh 'npm test'
+          }
+       }
+     { 
+       "scripts": {
+           "test": "jest"
+         }
+      }
+       stage('Build') {
+           steps {
+             sh 'npm run build'
+           }
+        }
+       {
+          "scripts": {
+              "build": "webpack --mode production"
+            }
+          }
+
+Gitlab - node.js
+stage:
+  - install
+  - test
+  - build
+ node-install:
+     stage: install
+     image: node:16
+     script: 
+       - git clone https://github.com/Pathnex/sample-node-app.git
+       - cd sample-node-app
+       - npm install
+
+  node-test:
+      stage: test
+      iamge: node:16
+      script:
+         - cd sample-node-app
+         - npm test
+  node-build
+      stage: build
+      image: node:16
+      script:
+        - cd sample-node-app
+        - npm run buil
