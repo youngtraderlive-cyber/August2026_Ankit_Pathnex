@@ -1,0 +1,73 @@
+- name: Deploy template for Pathnex
+  hosts: all
+  become: yes
+    tasks:
+       - name: Copy template file
+         template:
+           src: ankit.config.j2
+           dest: /etc/ankit.conf
+
+resource "aws_internet_gateway" "ankitIGW" {
+   vpic_id = aws_vpc.ankitVPC.id
+   
+  tags = {
+   Name = "ankit-IGW"
+}
+
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+   name: ankit-config
+data:
+  APP_MODE: "production"
+  WELCOME_MSG: "ankit pathnex"
+
+#!/bin/bash
+
+LOAD=$(uptime | awk '{Print $10}')
+
+echo "Current CPU Load: $LOAD"
+
+pipeline {
+  agent any
+   environmnet {
+      INSTITUTE_NAME = "Ankit"
+}
+   stages {
+     stage('Checkout') {
+       steps {
+          git url: 'https://github'
+        }
+     }
+     stage('Build') {
+       steps {
+          sh 'mvn clean package'
+        }
+      }
+     stage('Archive') {
+        steps {
+           archiveArtifacts artifacts: 'target/*.jar', fingerprint: ture
+              }
+           }
+       }
+   }
+
+stages:
+  - build
+build:
+   stage: build
+   image: maven:3.8.1-jdk-17
+   script:
+      - git clone https://github.com/Pathnex/sample-java-app.git
+      - cd sample-java-app
+      - mvn clean package
+   artifacts:
+      paths:
+        - target/*.jar
+    expire_in: 1 week
+
+
+
+
+
