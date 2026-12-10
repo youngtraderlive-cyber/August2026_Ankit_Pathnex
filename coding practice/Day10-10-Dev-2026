@@ -1,0 +1,79 @@
+Ansible - When condition
+
+- name: Install tool based on OS
+  hosts: all 
+  become: yes
+     tasks:
+        - name: Install htop
+            yum:
+             name: htop
+             statepresent: present
+        when: ansible_facts['os_family'] == "Redhat"
+
+resource "aws_route_table" "AnkitRT" {
+   vpc_id = aws_vpc.Ankitvpc.id
+   route {
+     cidr_block = "0.0.0.0/0"
+     gateway_id = aws_internet_gateway.AnkitIG.id
+}
+
+   tags ={
+     Name = "Ankit-RouteTable"
+  }  
+}
+
+resource "aws_route_table_association" "AnkitRTA" {
+   subnet_id      = aws_subnet.AnkitSubnet.id
+   route_table_id = aws_route_table.ankitRT.id
+}
+
+apiVersion: v1
+kind: secret
+metadata:
+   name: ankit-secret
+type: Opaque
+  data:
+    password: cGF0aG5leDEyMw==
+
+#!/bin/bash
+ for i in {1.10}; do
+   echo "Number: $1"
+done
+
+
+pipeline {
+  agent any
+   environment {
+     INSTITUTE_NAME = "Pathnex
+ }
+   stages {
+    stage('Chckout') {
+      steps {
+       git url: 'https://github.com/Pathnex/sample-java-app.git'
+       }
+    }
+   stage('Build') {
+     steps {
+        sh'''
+      if [ -d" .m2"]; then
+           echo "USing cached dependencies"
+        }
+     }  
+  }
+}
+
+Gitlab CI/CD
+stages:
+   - build
+
+build: 
+  stage: buil
+  image: maven:3.8.1-jdk-17
+  cache:
+    key: maven-cache
+    paths:
+      - .m2/repository
+  script:
+     - git clone https://github.com/Pathnex/sample-java-app.gi
+     - cd sample-java-app
+     - mvn clean compile
