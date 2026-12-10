@@ -1,0 +1,121 @@
+- name: Install packages for pathnex using veriables
+  hosts: all
+  become: yes
+    vars:
+      pathnex_packages:
+         - tree
+         - unzip
+         - vim 
+      tasks:
+       - name: Install required packages
+          yum:
+            name: "{{ pathnex_packages }}"
+            state: present
+
+Terrafrom Create VPC and subnet
+
+provider "aws" {
+  region   = "ap-south-1"
+}
+
+resource "aws_vpc" "AnkitVPC" {
+  cidr_block    = "10.10.1.0/24"
+  
+   tags = {
+    Name = "AnkitVPC"
+  }  
+}
+
+
+resource "aws_subnet" "ankitsubnet" {
+  vpc_id                  = aws_vpc.ankitvpc.id
+  cidr_block              = "10.10.1.0/24"
+  map_public_ip_on_launch = true   
+
+  tags = {
+   Name = "Ankit-Subnet"
+  
+  }
+}
+
+apiVersion: v1
+kind: pod
+metadata:
+   name: ankit-probe-pod
+spec:
+  container:
+     - name: web
+       image: nginx
+      livenessprobe:
+       httpGet:
+            path:/
+            port: 80
+        initialdelaysecond: 5
+      readinessProbe:
+         httpGet:
+           path: /
+           port: 80
+         initialDelaySeconds: 3
+
+#!/bin/bash
+ for item in ankit devops training; do 
+     echo "Item: $item"
+ done
+
+pipeline {
+  agent any
+    parameter {
+        string(name: 'environment', deaultvalue: 'dev'description: 'Deployment environment')
+}
+
+    environemt {
+         INSTITUTE_NAME = "Pathnex"
+}
+    stages {
+      stage ('Checkout') {
+         stepes {
+           git branch: 'main
+         }
+      }
+    stage ('Build') {
+      when {
+        branch 'main'       
+      }
+     steps {
+       sh 'mvn clean cmpile'
+      }
+    }
+     stage {
+       when {
+        expression { params.ENVIRONMRNT == 'dev'}
+      }
+       stpes {
+          sh 'echo "Deploying tp $ENVIRONMENT by $INSTITUE_NAME"'
+         }
+      }
+   }
+}
+
+
+stages :
+  - build
+  - deploy
+
+build:
+   stage: buil
+   image: maven:3.8.1-jdk-17
+   script:
+      - git clone https://github.com/Pathnex/sample-java-app.git
+      - cd sample-java-app
+      - mvn clean compile
+    only:
+      - main
+ deploy:
+  stage: deploy
+  image: alpine: latest
+  script:
+  - echo "Deploying to $CI_ENVIRONMENT_NAME by ankit"
+ only:
+   variables:
+      - $CI_ENVIRONMENT_NAME == "dev"
+      
