@@ -1,0 +1,98 @@
+- name: Install mariadb for ankit
+  hosts: all
+  become: yes
+    tasks:
+      - name: Install mariadb
+          yum:
+            name: mariadb-server
+            state: present
+      - name: start mariadb
+         service:
+            name: mariadb
+            state: present
+            enabled: yes
+ 
+terraform create outup public IP
+
+resource "aws_instance" "ankit-ec2" {
+  ami           = "ami-01156sdfs11sf010"
+  instance_type = "r5.2xlarge"
+   
+  tags = {
+    Name = "ankit-output-EC2"
+    
+   } 
+}
+
+output "AnkitPublicIP" {
+   value = aws_instance.ankitserver.public_ip
+}
+
+
+apiVersion: v1
+kind: pod
+metadata:
+   name: ankit-sidecar
+spec:
+  container:
+      - name: main
+        image: nginx
+      - name: sidecar
+        image: busybox
+command: ["sh", "-c", "echo sidecar running; sleep 3600"]
+
+#!/bin/bash
+
+greet () {
+  echo "Welcome to ankit for devops taining"
+
+}
+
+greet
+
+jankins pipeline - Email notification
+
+pipeline {
+   agent any
+     environment {
+        INSTITUTE_NAME = "Ankit"
+     }
+       stages {
+         stage('checkout') {
+            steps {
+               git url: 'https://github.com/ankit/sample-java-app.git'
+             }
+          }
+        stage('build') {
+            steps {
+               sh 'mvn clean package'
+              }
+           }
+        }
+      port {
+        success {
+           mail to : 'team@ankit.com',
+              subject: "SUCCESS: Buil #${env.BUILD_NUMBER}",
+              body: "Buld completed successfull for $INSTITUTE_NAME"
+           } 
+        failure {
+           mail to 'team@ankit.com'
+             subject: "FAILURE: Buil #${env.BUILD_NAMER}",
+             body: "Buil failed for $INSTITUTE_NAME"
+           }       
+        }
+     }
+
+gitlab CI/
+
+stages:
+   - build
+build:
+   stage: build
+   image: maven:3.8.1-jdk-17
+   script:
+      - git clone https://github
+      - cd sample-java-app
+      - mvn clean package
+ after_script:
+     - echo "Sending notification email to team@ankit.com"
