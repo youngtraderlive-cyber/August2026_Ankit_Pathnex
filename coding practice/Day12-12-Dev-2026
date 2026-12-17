@@ -1,0 +1,94 @@
+- name: Create config file for Ankit
+  hosts: all
+  become: yes
+    tasks:
+      - name: write content to file
+         copy:
+           dest: /etc/ankit.conf
+          content: |
+            Welcome to Pathnex DevOps training
+            Today is Day 12
+
+resource "aws_db_instance" "AnkitRDS" {
+  allocated_storage   = 20
+  engine              = "mysql"
+  instance_class      = "db.t3.micro"
+  name                = "ankitdb"
+  username            = "admin"
+  password            = "passwrod123"
+  skip_final_snapshot = true
+}
+
+apiVersion: app/v1       (which Kubernetes API version to use.apps/v1 is used for Deployment resources.)
+kind: deployment         (Defines the Kubernetes resource type.)
+metadata:                (contains information about the resource.)
+   name: ankit-rolling   (gives a unique name to the Deployment.)
+spec:                    (gives a unique name to the Deployment.)
+  replicas: 3
+strategy:                (Defines how Kubernetes updates the application.)
+    type: Rollingupdate  (updates Pods gradually, instead of replacing all Pods at once.)
+     rollingupdate:
+       maxSurge: 1
+       maxUnavailable: 1
+selector:
+   matchLabels:
+      app: roll
+   template:
+      metadata:
+        labels:
+          app: roll
+spec:
+   container:          (defines containers inside the Pod.)
+       - name: web     (is the container name.)
+         image: nginx  (tells Kubernetes to download and run the Nginx image.)
+
+#!/bin/bash  (Shebang , interpreter)
+
+
+SOURCE="/var/log" (log file)
+
+DEST="/backup/ankit-$(date +%f).tar.gz"
+
+tar -czf $DEST $SOURCE
+echo "Backup created at: $DEST"
+
+you want learn how to handle multiple branches in jankins pipeline**.
+
+pipeline {
+   agent any
+   environment {
+   INSTITUTE_NAME = "Ankit"
+}
+   stages {
+     stage('checkout') {
+       steps {
+          checkout scm
+        } 
+     }
+      stage('Build') {
+        steps {
+        sh 'mvn clean compile'
+      } 
+    }
+  }
+}
+
+you will learn how to run jobs for specific branch in gitlab CI.
+
+stage:
+   - buil:
+
+build_main
+   stage: buil
+   image:  maven:3.8.jdk-17
+   script:
+     - mvn clean compile
+  only:
+    - main
+build-dev:
+   stage: build
+   image: maven:3.8.1-jdk-17
+   script:
+      - mvn clean compile
+   only
+     - dev
