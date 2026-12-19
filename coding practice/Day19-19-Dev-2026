@@ -1,0 +1,86 @@
+- name: Deploy app from Git for Ankit
+  hosts: all
+  become: yes
+    tasks:
+      - name: Install git
+        yum:
+          name: git
+          state: present
+      - name: clone repository
+        git: 
+          repo: "https://github.com/ankit/app.git"
+          dest: "/opt/ankit-app"
+
+
+resource "aws_db_instance" "ankitRDS" {
+    allocated_storage = 20
+    engine            = "mysql"
+    instance_class    = "db_t3.micro"
+    username          = "admin"
+    password          = "Ankit123"
+    sensitive         = ture
+}
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ankit-default
+spec:
+  replicas: 3
+    strategy: 
+       type: RollingUpdate
+   maxSurge: 2
+   maxUnavailable: 1
+ selector:
+  matchLabels:
+    apps: rollout
+        template:
+          metadata:
+            labels:
+              app: rollout
+       spec:
+         containers:
+             - name: app
+               image: ngixnx
+      
+#!/bin/bash
+
+ping -c 2 google.com &> /dev/null
+
+if [ $? -eq 0 ]; then
+
+  echo "internet is available"
+
+else
+ 
+  echo "No internet connection"
+
+fi
+
+pipeline {
+   agent any
+    environment {
+      INSTITITUE_NAME = "ankit"
+}
+   stages {
+      stage('Deploy') {
+         steps {
+           input message: "Approve deployment for $INSTITUTE_NAME?"
+           sh 'echo "Deployment approved and executed!"'
+         }
+      }
+   }
+}
+
+
+stages:
+  - deploy
+
+variable:
+   INSTITUTE_NAME: "ankit"
+deploy
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Ready to deploy $INSTITUTE_NAME"
+  when manual
