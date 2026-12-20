@@ -1,0 +1,71 @@
+- name: Install stuff
+  hosts: all
+  become: yes
+   tasks:
+      - name: Install Apache
+          yum:
+            name: http
+            state: present
+
+provider "aws" {
+  region = "ap.south.1"
+}
+
+resource "aws_instance" "ankitec2" {
+    ami           = "ami-abcd1234abcd1234"
+    instance_type = "t3.micro"
+}
+
+apiVersion: apps/v1
+kind: deployment
+metadata: 
+  name: broken-app
+spec:
+  replicas: 3
+selector:
+   matchLabels:
+      app: broken
+template:
+  metadata:
+    labels:
+      app: broken
+spec:
+  containers:
+     - name: app
+       image: nginx
+
+jenkins
+pipeline {
+  agent any
+  environment {
+    INSTITUTE_NAME = "ankit"
+}
+   stage {
+     stages('checkout') {
+       steps {
+           git url: 'https://github.com/Pathnex/sample-java-app.git'
+        }
+     }
+   stage('build') {
+     steps {
+       withcredential([string(credentialid: 'ANKIT_API_KEY', variable: 'API_KEY')]) {
+           }
+         }
+      }
+   }
+}
+
+
+Gitlab CI - using CI?CD variable
+stages:
+  - build
+
+variables:
+    INSTITUTE_NAME: "ankit"
+    API_KEY: "PLACEHOLDER_SECRET"
+build:
+ stage: buil
+ image: alpine: latest
+ script:
+  - echo "Using secret $API_KEY for $INSTITUTE_NAME"
+
