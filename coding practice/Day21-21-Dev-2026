@@ -1,0 +1,45 @@
+1. Ansible
+    - Install nginx
+    - Start + enable service
+2. terraform 
+    - Create EC2 (choose any ankit-approved type)
+    - Tag it with:
+        owner: AnkitPathnexStudent
+3. Kubernetes
+    - Deployment with 3 replicas
+    - Image: nginx
+4. Shell
+    - Print date, update, disk usage
+
+TIME LIMITL: 16 minute
+
+pipeline {
+   agent any
+   environment {
+     INSTITUTE_NAME = "Ankit"
+}
+ stage {
+   stage('deploy to dev') {
+     steps {
+       sh 'echo "Deployment $INSTITUTE_NAME to dev environment"'
+     }
+ }
+   stage('Depploy to staging') {
+     stpes {
+       input message: "Approve Staging Deployment?"
+       sh 'echo "Deployment $INSTITUTE_NAME to dev environment"'
+        }
+    }
+  
+stage('Deploy to Prod') {
+            steps {
+                input message: "Approve Prod Deployment?"
+                sh 'echo "Deploying $INSTITUTE_NAME to Prod environment"'
+            }
+        }
+    }
+}
+
+
+
+
