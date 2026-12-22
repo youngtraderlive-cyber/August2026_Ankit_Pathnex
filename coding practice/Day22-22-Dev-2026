@@ -1,0 +1,108 @@
+- name: Configure Nginx for Ankit
+  hosts: all
+  become: yes
+    tasks:
+         - name: Copy Nginx config
+             copy:
+                dest: /etc/nginx/nginx.conf
+             content: |
+               user nginx;
+               work_processes auto;
+                user nginx;
+                work_process auto;
+              notify: Restart nginx
+              handlers:
+                - name: Restart nginx
+                  service:
+                    name: nginx
+                    state: restarted
+
+resource "aws_security_group" "ankitsg" {
+       name   = "ankit-sg" 
+       vpc_id = aws.vpc.ankitvpc.id
+        
+       ingress {
+          from_port  = 80
+          to_port    = 80
+          protocol   = "tcp"
+          cidr_block = ["0.0.0.0/0"]
+        }
+
+          tags = {
+            Name = "Ankit-sg"
+   }
+}
+
+apiVersion: app/v1
+kind: deamonSet
+metadata:
+   name: ankit-deamonset
+spec:
+  selector:
+   matchLabels:
+     app: ds
+template:
+    metadata:
+      labels:
+         app: ds
+spec:
+  container:
+     - name: monitor
+       image: busybox
+
+pipeline {
+  agent any
+  environment {
+    INSTITUTE_NAME = "ankit"
+    TEAN = "DevOps"
+    ENV  = "prod"
+}
+  triggers {
+    pollSCM('H/15* * * *')
+}
+  stages {
+    satge('checkout') {
+      steps {
+         git url: 'https://github.com/Ankit/sample-java-app.git', branch: 'main'
+       }
+    }
+  stage('Build') {
+    when {
+      buildtTag()
+    }
+    steps {
+       sh 'echo "Building $INSTITUTE_NAME app for $TEAM team in $ENV environment"'
+            }
+        }
+    }
+}
+
+
+stages:
+  - build
+
+variables:
+  INSTITUTE_NAME: "Ankit"
+  TEAM: "DevOps"
+  ENV: "prod"
+
+build:
+  stage: build
+  image: maven:3.8.1-jdk-17
+  script:
+     - echo "Building $INSTITUTE_NAME app for $TEAM in $ENV environment"
+  only:
+    - tags
+
+
+
+
+
+
+
+
+
+
+
+
+
