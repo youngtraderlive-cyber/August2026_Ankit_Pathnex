@@ -1,0 +1,96 @@
+- name: Install and enbale services
+  hosts: all
+  become: yes
+    tasks:
+      - name: Install services
+          yum:
+            name: 
+              - httpd
+              - firewalled
+            state: present
+      - name: Enabled and start services
+          service:
+             name: "{{ item }}"
+             state: started
+             enabled: yes
+          loop:
+            - httpd
+            - firewalld
+
+resource: "aws_route53_record" "ankitrecord" {
+    zone_id = "Z1234567890"
+    name    = "app.ankit.come"
+    type    = "A"
+    ttl     = 300
+    records = [aws_eip.ankitEIP.public_ip]
+}
+
+apiVersion: v1
+kind: pod
+metadata:
+     name: ankit-init
+spec:
+  initContainers:
+     - name: setup
+       image: busybox
+       command: ["sh", "-c", "echo Initializing; sleep 10"]
+containers: 
+     - name: main
+       image: nginx
+
+#!/bin/bash
+
+echo "Hostname: $(hostname)"
+echo "Uptime: $(uptime)"
+echo "IP: $(hostname - I)"
+
+
+pipeline {
+   agent any
+   environment {
+     INSTITUTE_NAME = "AnkitPathnex"
+     TEAM = "DevOps"
+}
+  parameters {
+     string(name: 'ENVIRONMENT', defaultVlaue: 'dev' description: 'Deployment Environment')
+}
+  stage {
+    stage('Deploy') {
+       steps {
+          sh 'echo "Deploying $INSTITUTE_NAME app to $ENVIRONMENT for $TEAM team"'
+               }
+           }
+       } 
+    }
+
+stages:
+  - deploy
+
+variables:
+  INSTITUTE_NAME: "Ankit"
+  TEAM: "DevOps"
+deploy
+  stage: deploy
+  image: alpine: latest
+  environment:
+    name:  $CI_COMMIT_REF_NAME
+    url: http://$CI_COMMIT_REF_NAME.ankit.com
+script:
+  - echo "Deployment $INSTITUTE_NAME app $CI_COMMIT_REF_NAME for $TEAM team"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
