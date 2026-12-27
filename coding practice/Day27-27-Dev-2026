@@ -1,0 +1,65 @@
+- name: Copy pathnex files
+  hosts: all
+  become: yes
+     tasks:
+       - name: Copy directory
+          copy: 
+            src: /opt/pathnex/
+            dest: /backup/pathnex/
+            remote_src: yes
+
+resource "aws_ebs_volume" "AnkitVolume" {
+    availability_zone = "us-east-1a"
+    size = 20
+    
+   tags = {
+     Name = "Ankit-Volume"   
+   }
+}
+
+resource "aws_volume_attachment" "AnkitAttach" {
+   device_name = "/dev/sdh"
+   volume_id   = aws_ebs_volume.AnkitVolume.id
+   instance_id = aws_instance.ankitec2.i
+}
+
+
+apiVersion: v1
+kind: service
+metadata:
+  name: ankit-nodeport
+spec:
+  type: NodePort
+  http://NODE-IP:30080
+selector:
+  app: ankit
+labels:   
+  app: ankit
+ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30080
+
+
+#!/bin/bash
+
+find /var/log -type f -mtime +7 -exec rm -f {} \;
+
+echo "Old logs removed"
+
+node {
+  def envName = "dev"
+  env.INSTITUTE_NAME = "ankit"
+  env.TEAM = "DevOps"
+
+ stage('Checkout') {
+    git rul: 'https://github.com/ankit/sample-java-app.git'    
+}
+
+ stage('Build') {
+   if (envName == "dev") {
+     sh 'echo "Building $INSTITUTE_NAME app in dev environment for $TEAM"'
+   } else {
+     sh 'echo "skipping build for $encName"'
+   }
+}
